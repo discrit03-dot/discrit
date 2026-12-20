@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>discrit | Menos ruido más identidad</title>
+  <meta name="description" content="discrit: tienda online de productos textiles.">
+  <link rel="icon" href="./imagenes/logo_estrella.png" type="image/svg+xml">
+
+  <!-- Tipografía moderna (Google Fonts, gratuita) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <a class="marca" href="#inicio" aria-label="discrit, inicio">
+      <img src="./imagenes/logo.svg" alt="">
+    <span>discrit</span>
+  </a>
+
+  <nav>
+    <ul class="menu">
+      <li><a href="#inicio">Página principal</a></li>
+      <li><a href="#productos">Productos</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+  <button class="carrito-btn" id="carrito-btn" type="button">Carrito (<span id="carrito-n">0</span>)</button>
+</header>
+
+<main>
+  <!-- 1. PORTADA -->
+  <section id="inicio" class="portada">
+    <img src="./imagenes/fondo.png" alt="discrit">
+    <div class="portada-contenido">
+      <h1>Menos Ruido, más identidad</h1>
+      <p>Descubre la colección de discrit: productos pensados para el día a día.</p>
+      <a class="boton" href="#productos">Ver productos</a>
+    </div>
+  </section>
+
+  <!-- 2. PRODUCTOS -->
+  <section id="productos" class="seccion">
+    <h2>Productos</h2>
+    <div class="rejilla" id="rejilla"></div>
+  </section>
+
+  <!-- 3. CONTACTO -->
+  <section id="contacto" class="seccion seccion-contacto">
+    <h2>Contacto</h2>
+    <p>¿Tienes alguna duda? Escríbenos.</p>
+    <a class="boton" href="mailto:marcos.santa.jar@gmail.com">marcos.santa.jar@gmail.com</a>
+  </section>
+</main>
+
+<footer class="pie">
+  <p><strong>discrit</strong>® · Marca y sitio web propia.</p>
+  <p>© 2026 discrit.</p>
+</footer>
+
+<!-- Ventana de detalle del producto -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="m-nombre">
+    <button class="modal-cerrar" id="m-cerrar" aria-label="Cerrar">×</button>
+
+    <div class="modal-galeria">
+      <div class="modal-foto" id="m-foto"></div>
+      <div class="modal-miniaturas" id="m-minis"></div>
+    </div>
+
+    <div class="modal-info">
+      <h3 id="m-nombre"></h3>
+      <p class="precio" id="m-precio"></p>
+      <p class="modal-desc" id="m-desc"></p>
+
+      <div class="opcion">
+        <span>Color: <b id="m-color-nombre"></b></span>
+        <div class="colores" id="m-colores"></div>
+      </div>
+
+      <div class="opcion">
+        <span>Talla</span>
+        <div class="tallas" id="m-tallas"></div>
+      </div>
+
+      <ul class="modal-detalles" id="m-detalles"></ul>
+
+      <p class="aviso" id="m-aviso"></p>
+      <button class="boton" id="m-comprar" type="button">Añadir al carrito</button>
+    </div>
+  </div>
+</div>
+<!-- Carrito -->
+<div class="carrito" id="carrito" hidden>
+  <aside class="carrito-caja" role="dialog" aria-label="Carrito de la compra">
+    <div class="carrito-cab">
+      <h3>Tu carrito</h3>
+      <button id="carrito-cerrar" type="button" aria-label="Cerrar">×</button>
+    </div>
+
+    <div id="carrito-lista"></div>
+
+    <p class="carrito-total">Total: <b id="carrito-total"></b></p>
+    <button class="boton" id="ir-pedido" type="button">Hacer pedido</button>
+
+    <form id="pedido" hidden>
+      <h4>Datos de envío</h4>
+      <label>Nombre <input name="nombre" required autocomplete="given-name"></label>
+      <label>Apellidos <input name="apellidos" required autocomplete="family-name"></label>
+      <label>Correo electrónico <input name="email" type="email" required autocomplete="email"></label>
+      <label>Dirección <input name="direccion" required autocomplete="street-address"></label>
+      <div class="fila">
+        <label>Código postal <input name="cp" required autocomplete="postal-code"></label>
+        <label>Ciudad <input name="ciudad" required autocomplete="address-level2"></label>
+      </div>
+      <label>Provincia <input name="provincia" required autocomplete="address-level1"></label>
+      <label>País <input name="pais" value="España" required></label>
+      <label>Notas (opcional) <textarea name="notas" rows="2"></textarea></label>
+
+      <!-- Anti-spam: los robots lo rellenan, las personas no lo ven -->
+      <input name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
+
+      <label class="check">
+        <input type="checkbox" name="privacidad" required>
+        <span>Acepto la <a href="#" target="_blank">política de privacidad</a>.</span>
+      </label>
+
+      <button class="boton" type="submit" id="enviar">Enviar pedido</button>
+      <p class="aviso" id="pedido-msg" role="status"></p>
+    </form>
+  </aside>
+</div>
+<!-- Aviso final tras enviar el pedido -->
+<div class="final" id="final" hidden>
+  <div class="final-caja" role="dialog" aria-modal="true" aria-labelledby="final-titulo">
+    <button class="final-x" id="final-x" type="button" aria-label="Cerrar">×</button>
+
+    <div id="final-paso1">
+      <h3 id="final-titulo">¡Pedido enviado!</h3>
+      <p>Revisa tu correo electrónico (<b id="final-email"></b>) y comprueba si te ha llegado la confirmación.</p>
+      <label class="op"><input type="radio" name="llego" value="si"> <span>Sí, me ha llegado</span></label>
+      <label class="op"><input type="radio" name="llego" value="no"> <span>No me ha llegado</span></label>
+    </div>
+
+    <div id="final-paso2" hidden>
+      <h3>¡Gracias por tu compra!</h3>
+      <p id="final-texto"></p>
+      <button class="boton" id="final-cerrar" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== AQUÍ ESTÁN TUS PRODUCTOS ===== */
+const productos = [
+  {
+    nombre: "Camiseta básica",
+    precio: "99,90 €",
+    descripcion: "Camiseta de corte regular, suave y resistente.",
+    tallas: ["S", "M", "L", "XL", "XXL"],
+    detalles: ["100% algodón", "Lavar a 30 °C", "Hecha en España"],
+    colores: [
+      { nombre: "Blanco", hex: "#f5f5f5",
+        fotos: ["img/camiseta-larga-delante.jpeg", "img/camiseta-larga-detras.jpeg"] },
+      { nombre: "Negro", hex: "#111111",
+        fotos: ["img/camiseta-larga-negra-delante.jpeg", "img/camiseta-larga-negra-detras.jpeg"] }
+    ]
+  },
+  {
+    nombre: "Sudadera",
+    precio: "99,90 €",
+    descripcion: "Sudadera con capucha, interior suave.",
+    tallas: ["S", "M", "L", "XL", "XXL"],
+    detalles: ["80% algodón, 20% poliéster", "Lavar a 30 °C"],
+    colores: [
+      { nombre: "Vino", hex: "#6b0f1f",
+        fotos: ["img/sudadera-delante.png", "img/sudadera-detras.png"] }
+    ]
+  },
+  {
+    nombre: "Gorro",
+    precio: "99,90 €",
+    descripcion: "Gorro de lana calentito con logotipo bordado.",
+     tallas: ["Unica"],
+    detalles: ["100% lana", "Lavar en frio"],
+    colores: [
+      { nombre: "Blanco", hex: "#f5f5f5",
+        fotos: ["img/gorro-blanco.jpeg", "img/gorro-blanco-detalle.jpeg"] }
+    ]
+  },
+  {
+    nombre: "Pantalones",
+    precio: "99,90 €",
+    descripcion: "pantalones de lana calentito.",
+     tallas: ["S", "M", "L", "XL", "XXL"],
+    detalles: ["100% lana", "Lavar en frio"],
+    colores: [
+      { nombre: "Vino", hex: "#6b0f1f",
+        fotos: ["img/pantalones.jpeg", "img/pantalones-detras.jpeg"] }
+    ]
+  }
+];
+/* ===================================== */
+
+const $ = id => document.getElementById(id);
+const modal = $("modal");
+const css = url => `url('${url}')`;
+let actual = null, colorActual = 0;
+
+/* Crear las tarjetas de la rejilla */
+productos.forEach((p, i) => {
+  const tarjeta = document.createElement("button");
+  tarjeta.className = "producto";
+  tarjeta.innerHTML = `
+    <div class="producto-foto" style="background-image:${css(p.colores[0].fotos[0])}"></div>
+    <h3>${p.nombre}</h3>
+    <p class="precio">${p.precio}</p>`;
+  tarjeta.addEventListener("click", () => abrir(i));
+  $("rejilla").appendChild(tarjeta);
+});
+
+function abrir(i) {
+  actual = productos[i];
+  colorActual = 0;
+  $("m-aviso").textContent = "";
+
+  $("m-nombre").textContent = actual.nombre;
+  $("m-precio").textContent = actual.precio;
+  $("m-desc").textContent = actual.descripcion;
+  $("m-detalles").innerHTML = actual.detalles.map(d => `<li>${d}</li>`).join("");
+
+  // Tallas
+  $("m-tallas").innerHTML = "";
+  actual.tallas.forEach(t => {
+    const b = document.createElement("button");
+    b.textContent = t;
+    b.addEventListener("click", () => {
+      $("m-tallas").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+      b.classList.add("sel");
+    });
+    $("m-tallas").appendChild(b);
+  });
+
+  // Colores
+  $("m-colores").innerHTML = "";
+  actual.colores.forEach((c, n) => {
+    const b = document.createElement("button");
+    b.style.background = c.hex;
+    b.setAttribute("aria-label", c.nombre);
+    b.addEventListener("click", () => { colorActual = n; pintarColor(); });
+    $("m-colores").appendChild(b);
+  });
+
+  pintarColor();
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
+  $("m-cerrar").focus();
+}
+
+function pintarColor() {
+  const c = actual.colores[colorActual];
+  $("m-color-nombre").textContent = c.nombre;
+  $("m-colores").querySelectorAll("button").forEach((b, n) =>
+    b.classList.toggle("sel", n === colorActual));
+
+  // Foto grande + miniaturas (delante, detrás…)
+  $("m-foto").style.backgroundImage = css(c.fotos[0]);
+  $("m-minis").innerHTML = "";
+  c.fotos.forEach((url, n) => {
+    const m = document.createElement("button");
+    m.style.backgroundImage = css(url);
+    m.setAttribute("aria-label", "Foto " + (n + 1));
+    if (n === 0) m.classList.add("sel");
+    m.addEventListener("click", () => {
+      $("m-foto").style.backgroundImage = css(url);
+      $("m-minis").querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+      m.classList.add("sel");
+    });
+    $("m-minis").appendChild(m);
+  });
+}
+
+function cerrar() {
+  modal.hidden = true;
+  document.body.style.overflow = "";
+}
+
+$("m-cerrar").addEventListener("click", cerrar);
+modal.addEventListener("click", e => { if (e.target === modal) cerrar(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) cerrar(); });
+</script>
+<script>
+/* ===== CONFIGURA AQUÍ TU FORMULARIO ===== */
+const ENDPOINT = "https://formspree.io/f/mkjbvwwq";
+/* ======================================== */
+
+const CLAVE = "discrit-carrito";
+let carrito = [];
+try { carrito = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) {}
+
+const num = s => parseFloat(String(s).replace(/[^\d,.]/g, "").replace(",", "."));
+const euros = n => n.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+const total = () => carrito.reduce((s, i) => s + i.precio * i.cant, 0);
+
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(carrito)); } catch (e) {}
+  pintarCarrito();
+}
+
+function pintarCarrito() {
+  $("carrito-n").textContent = carrito.reduce((s, i) => s + i.cant, 0);
+  const lista = $("carrito-lista");
+
+  if (!carrito.length) {
+    lista.innerHTML = '<p class="vacio">Tu carrito está vacío.</p>';
+    $("pedido").hidden = true;
+  } else {
+    lista.innerHTML = carrito.map((i, n) => `
+      <div class="linea">
+        <div class="linea-foto" style="background-image:url('${i.foto}')"></div>
+        <div class="linea-info">
+          <b>${i.nombre}</b>
+          <small>${i.color} · Talla ${i.talla}</small>
+          <span>${euros(i.precio)}</span>
+          <div class="cant">
+            <button type="button" data-n="${n}" data-d="-1" aria-label="Menos">−</button>
+            <span>${i.cant}</span>
+            <button type="button" data-n="${n}" data-d="1" aria-label="Más">+</button>
+            <button type="button" class="quitar" data-n="${n}" data-d="0">Quitar</button>
+          </div>
+        </div>
+      </div>`).join("");
+  }
+  $("carrito-total").textContent = euros(total());
+  $("ir-pedido").hidden = !carrito.length;
+}
+
+function abrirCarrito() {
+  $("carrito").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function cerrarCarrito() {
+  $("carrito").hidden = true;
+  document.body.style.overflow = "";
+}
+
+/* Añadir desde la ventana de producto */
+$("m-comprar").addEventListener("click", () => {
+  const sel = document.querySelector("#m-tallas .sel");
+  if (!sel) { $("m-aviso").textContent = "Elige una talla."; return; }
+  $("m-aviso").textContent = "";
+
+  const c = actual.colores[colorActual];
+  const talla = sel.textContent;
+  const ya = carrito.find(x => x.nombre === actual.nombre && x.color === c.nombre && x.talla === talla);
+
+  if (ya) ya.cant++;
+  else carrito.push({ nombre: actual.nombre, color: c.nombre, talla, precio: num(actual.precio), foto: c.fotos[0], cant: 1 });
+
+  guardar();
+  cerrar();
+  abrirCarrito();
+});
+
+/* Cantidades y quitar */
+$("carrito-lista").addEventListener("click", e => {
+  const b = e.target.closest("button[data-n]");
+  if (!b) return;
+  const n = +b.dataset.n, d = +b.dataset.d;
+  if (d === 0 || carrito[n].cant + d < 1) carrito.splice(n, 1);
+  else carrito[n].cant += d;
+  guardar();
+});
+
+$("carrito-btn").addEventListener("click", abrirCarrito);
+$("carrito-cerrar").addEventListener("click", cerrarCarrito);
+$("carrito").addEventListener("click", e => { if (e.target === $("carrito")) cerrarCarrito(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("carrito").hidden) cerrarCarrito(); });
+$("ir-pedido").addEventListener("click", () => {
+  $("pedido").hidden = false;
+  $("pedido").scrollIntoView({ behavior: "smooth" });
+});
+
+/* Enviar el pedido por correo */
+$("pedido").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!carrito.length) return;
+  const f = e.target;
+  if (f.elements._gotcha.value) return;   // robot
+
+  const datos = Object.fromEntries(new FormData(f));
+  delete datos._gotcha;
+  delete datos.privacidad;
+  datos.productos = carrito
+    .map(i => `${i.cant} x ${i.nombre} (${i.color}, talla ${i.talla}) - ${euros(i.precio * i.cant)}`)
+    .join("\n");
+  datos.total = euros(total());
+  datos._subject = "Nuevo pedido en discrit";
+
+  const msg = $("pedido-msg"), btn = $("enviar");
+  btn.disabled = true;
+  msg.textContent = "Enviando…";
+
+  try {
+    const r = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(datos)
+    });
+    if (!r.ok) throw new Error();
+    carrito = [];
+    guardar();
+    f.reset();
+    msg.textContent = "";
+    cerrarCarrito();
+    abrirFinal(datos);
+  } catch (err) {
+    msg.textContent = "No se pudo enviar. Inténtalo de nuevo o escríbenos por la sección de contacto.";
+  }
+  btn.disabled = false;
+});
+
+/* ===== Aviso final tras el pedido ===== */
+let ultimoPedido = null;
+const radiosLlego = document.querySelectorAll('input[name="llego"]');
+
+function abrirFinal(datos) {
+  ultimoPedido = datos;
+  $("final-email").textContent = datos.email;
+  radiosLlego.forEach(r => r.checked = false);
+  $("final-paso1").hidden = false;
+  $("final-paso2").hidden = true;
+  $("final").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function cerrarFinal() {
+  $("final").hidden = true;
+  document.body.style.overflow = "";
+}
+
+radiosLlego.forEach(r => r.addEventListener("change", () => {
+  const llego = r.value === "si";
+  $("final-texto").textContent = llego
+    ? "Gracias por tu compra. En poco nos pondremos en contacto contigo."
+    : "Gracias por tu compra. Revisa también la carpeta de spam o correo no deseado. Tu pedido lo hemos recibido igualmente y en poco nos pondremos en contacto contigo.";
+  $("final-paso1").hidden = true;
+  $("final-paso2").hidden = false;
+
+  // Si no le llegó, nos avisamos a nosotros mismos
+  if (!llego && ultimoPedido) {
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: "AVISO: el cliente dice que no le llegó el correo de confirmación",
+        email: ultimoPedido.email,
+        nombre: ultimoPedido.nombre,
+        productos: ultimoPedido.productos,
+        total: ultimoPedido.total
+      })
+    }).catch(() => {});
+  }
+}));
+
+$("final-cerrar").addEventListener("click", cerrarFinal);
+$("final-x").addEventListener("click", cerrarFinal);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("final").hidden) cerrarFinal(); });
+
+pintarCarrito();
+</script>
+
+</body>
+</html>
